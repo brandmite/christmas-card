@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Christmas GIF Card · Brandmite</title>
+<meta name="description" content="편지 내용만 입력하면 한 글자씩 잉크처럼 써지는 크리스마스 카드 영상(MP4·GIF)을 만들 수 있어요.">
+<meta property="og:title" content="크리스마스 GIF 카드 만들기">
+<meta property="og:description" content="편지만 쓰면 잉크처럼 써지는 크리스마스 카드 영상이 완성돼요.">
+<meta property="og:image" content="tree.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Gowun+Batang&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#5e0f16;--bg2:#4a0b11;--card:#fbf6ee;--ink:#2a1a17;--red:#b3202b;--gold:#e9c98f}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg2)}
+body{margin:0;background:radial-gradient(120% 60% at 50% 0%,#7a1620 0%,var(--bg) 50%,var(--bg2) 100%);color:#fbf1e6;font:16px/1.6 "Gowun Batang",serif;min-height:100vh}
+a{color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header{text-align:center;padding:56px 20px 8px}
+h1{font:500 clamp(40px,7vw,64px)/1.05 "Cormorant Garamond",serif;margin:0;color:#fff}
+h1 i{font-style:italic;color:var(--gold)}
+header p{margin:14px auto 0;max-width:34em;color:#f1d9cf}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:28px;max-width:860px;margin:36px auto 0;padding:0 20px}
+.card{background:var(--card);color:var(--ink);border-radius:18px;overflow:hidden;box-shadow:0 18px 40px rgba(0,0,0,.35);display:flex;flex-direction:column;text-decoration:none;transition:transform .25s}
+.card:hover,.card:focus-visible{transform:translateY(-4px)}
+.card:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
+.card img{width:100%;aspect-ratio:9/16;object-fit:cover;display:block;max-height:520px;object-position:top}
+.card div{padding:18px 20px 22px}
+.card h2{font:500 26px/1.1 "Cormorant Garamond",serif;margin:0 0 6px}
+.card p{margin:0 0 14px;font-size:15px;color:#5b4943}
+.card span{display:inline-block;background:var(--red);color:#fff;border-radius:999px;padding:10px 20px;font-size:15px}
+section{max-width:860px;margin:44px auto 0;padding:0 20px}
+ol{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:22px 22px 22px 44px;margin:0}
+ol li{margin:4px 0}
+.note{color:#e7c9bf;font-size:14px;margin-top:12px}
+footer{text-align:center;padding:48px 20px 40px;color:#e7c9bf;font-size:14px}
+</style>
+</head>
+<body>
+<header>
+  <h1><i>Merry</i> Christmas</h1>
+  <p>편지 내용만 입력하면 한 글자씩 잉크처럼 써지는 크리스마스 카드 영상을 만들 수 있어요. 마음에 드는 카드를 골라 보세요.</p>
+</header>
+
+<main>
+  <a class="card" href="tree.html">
+    <img src="tree.jpg" alt="트리 모양 편지지에 크리스마스 편지가 써진 카드" loading="lazy">
+    <div>
+      <h2>Tree Letter</h2>
+      <p>봉투가 열리고, 초록 트리가 커튼처럼 내려앉으며 트리 모양 편지지가 나타나요.</p>
+      <span>이 카드로 만들기</span>
+    </div>
+  </a>
+  <a class="card" href="snowglobe.html">
+    <img src="snowglobe.jpg" alt="진저브레드 하우스가 든 스노우볼 카드" loading="lazy">
+    <div>
+      <h2>Snow Globe</h2>
+      <p>스노우볼 속 집의 문을 열고 들어가, 오너먼트 사이 봉투에서 편지가 나와요.</p>
+      <span>이 카드로 만들기</span>
+    </div>
+  </a>
+</main>
+
+<section>
+  <ol>
+    <li>위에서 카드를 골라 열어요.</li>
+    <li>오른쪽(또는 아래) 편집 패널에 받는 사람, 편지 내용, 보내는 사람을 적어요.</li>
+    <li><b>편지 적용하기</b>로 미리보기를 확인한 뒤 <b>MP4 저장</b> 또는 <b>GIF 저장</b>을 눌러요.</li>
+    <li>저장된 파일을 카톡이나 메시지로 보내면 끝이에요.</li>
+  </ol>
+  <p class="note">PC의 크롬이나 엣지에서 가장 잘 작동해요. 폰트와 저장 기능을 인터넷에서 불러오기 때문에 인터넷 연결이 필요해요.</p>
+</section>
+
+<footer>Made by <a href="https://www.youtube.com/@brandmite">Brandmite</a> · <a href="https://brandmite.com">brandmite.com</a></footer>
+</body>
+</html>

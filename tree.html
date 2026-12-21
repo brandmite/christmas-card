@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Christmas Tree Letter</title>
+<!--
+  ╔══════════════════════════════════════════════════════════════╗
+  ║  크리스마스 트리 편지 카드  ·  by BRANDMITE                    ║
+  ║                                                              ║
+  ║  ✉️ 편지 내용은 바로 아래 "LETTER" 블록만 바꾸면 됩니다.        ║
+  ║     (Claude에게 맡길 때도 이 블록만 고쳐 달라고 하세요)         ║
+  ║  ▶ 브라우저(PC 크롬 권장)로 열면 재생되고,                    ║
+  ║     오른쪽 패널에서 편지를 고치거나 MP4 / GIF로 저장할 수 있어요. ║
+  ╚══════════════════════════════════════════════════════════════╝
+-->
+<script>
+/* ===================== LETTER : 편지 내용 (여기만 수정) ===================== */
+window.CARD = {
+  to:   "사랑하는 당신에게,",
+  body: `올 한 해도 곁에 있어 주어서 정말 고마워요.
+바쁜 날들 속에서도 함께 웃던 순간들이
+제게는 가장 큰 선물이었어요.
+
+새해에도 따뜻하고 반짝이는 날들만
+가득하길 진심으로 바랄게요.`,
+  from: "From. Kenshin"
+};
+/* ========================================================================== */
+</script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/cormorant-garamond@5.3.1/500.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/cormorant-garamond@5.3.1/500-italic.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/cormorant-garamond@5.3.1/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/gowun-batang@5.3.1/index.css">
+<style>
+  :root{--red:#c8282d;--ink:#3a1f1f;--cream:#fbf6ee;--line:#ead9cc}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:#efe4dc;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+  .wrap{min-height:100vh;display:flex;gap:36px;align-items:center;justify-content:center;padding:28px}
+  .stage{flex:0 0 auto}
+  #c{display:block;height:min(88vh,1280px);width:auto;aspect-ratio:9/16;border-radius:14px;box-shadow:0 18px 50px rgba(90,30,30,.25);background:#8f1a17}
+  .panel{width:360px;background:#fff;border-radius:16px;padding:24px 22px;box-shadow:0 10px 30px rgba(90,30,30,.12)}
+  .panel h1{font-family:"Cormorant Garamond",serif;font-weight:500;color:var(--red);font-size:38px;margin:0 0 2px;line-height:1.1}
+  .panel h1 i{font-style:italic}
+  .panel .sub{font-size:13px;color:#8a6f6a;margin:0 0 18px}
+  label{display:block;font-size:12px;font-weight:600;letter-spacing:.04em;color:#8a6f6a;margin:14px 0 6px}
+  input,textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-family:"Gowun Batang",serif;font-size:15px;color:var(--ink);background:var(--cream);outline:none;resize:vertical}
+  input:focus,textarea:focus{border-color:var(--red)}
+  textarea{min-height:170px;line-height:1.7}
+  .count{font-size:11px;color:#a8908a;text-align:right;margin-top:4px}
+  .row{display:flex;gap:8px;margin-top:14px}
+  button{flex:1;border:0;border-radius:10px;padding:12px 10px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit}
+  .primary{background:var(--red);color:#fff}
+  .ghost{background:#f6ece6;color:var(--ink)}
+  .dark{background:#1f4a37;color:#fff}
+  button:disabled{opacity:.45;cursor:default}
+  .prog{height:6px;background:#f1e4dc;border-radius:3px;overflow:hidden;margin-top:14px;display:none}
+  .prog i{display:block;height:100%;width:0;background:var(--red);transition:width .15s}
+  .status{font-size:12px;color:#8a6f6a;margin-top:8px;min-height:18px;line-height:1.5}
+  .tip{font-size:11.5px;color:#a8908a;margin-top:14px;line-height:1.6;border-top:1px dashed var(--line);padding-top:12px}
+  @media (max-width:820px){
+    .wrap{flex-direction:column;gap:18px;padding:14px}
+    #c{height:auto;width:min(92vw,420px)}
+    .panel{width:min(92vw,420px)}
+  }
+  body.render .panel{display:none}
+  body.render .wrap{padding:0;display:block;min-height:0}
+  body.render #c{height:1280px;width:720px;border-radius:0;box-shadow:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="stage"><canvas id="c" width="720" height="1280"></canvas></div>
+  <div class="panel">
+    <h1><i>Merry</i> Christmas</h1>
+    <p class="sub">편지를 쓰고, 영상으로 저장해 보내세요.</p>
+    <label for="f-to">받는 사람</label>
+    <input id="f-to" maxlength="40">
+    <label for="f-body">본문</label>
+    <textarea id="f-body"></textarea>
+    <div class="count" id="count"></div>
+    <label for="f-from">보내는 사람</label>
+    <input id="f-from" maxlength="40">
+    <div class="row">
+      <button class="primary" id="b-apply">편지 적용하기</button>
+      <button class="ghost" id="b-replay">처음부터 ▶</button>
+    </div>
+    <div class="row">
+      <button class="dark" id="b-mp4">MP4 저장</button>
+      <button class="dark" id="b-gif">GIF 저장</button>
+    </div>
+    <div class="prog" id="prog"><i></i></div>
+    <div class="status" id="status"></div>
+    <div class="tip">· 본문은 트리 모양에 맞춰 자동으로 줄이 바뀌어요. 빈 줄을 넣으면 문단이 나뉘어요.<br>· 200자 안팎이 가장 예뻐요. 길면 글씨가 작아져요.<br>· 저장은 PC 크롬/엣지에서 가장 잘 돼요. 카톡엔 MP4가 가장 선명해요.<br>· 영상 길이는 글자 수에 맞춰 자동으로 정해져요.</div>
+  </div>
+</div>
+<script>
+// ───────────────────────── setup ─────────────────────────
+const W = 720, H = 1280;
+const cv = document.getElementById('c');
+const ctx = cv.getContext('2d');
+ctx.imageSmoothingQuality = 'high';
+const CARD = window.CARD || { to: '사랑하는 당신에게,', body: '메리 크리스마스!', from: 'From. Kenshin' };
+
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const R = mulberry32(20261225);
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const prog=(t,a,b)=>clamp((t-a)/(b-a));
+const eio=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+const eio2=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+const eo=t=>1-Math.pow(1-t,3);
+const eo5=t=>1-Math.pow(1-t,5);
+const ei=t=>t*t*t;
+const eob=(t,s=1.6)=>{const c3=s+1;return 1+c3*Math.pow(t-1,3)+s*Math.pow(t-1,2)};
+function mk(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c}
+function mix(a,b,t){return `rgb(${Math.round(lerp(a[0],b[0],t))},${Math.round(lerp(a[1],b[1],t))},${Math.round(lerp(a[2],b[2],t))})`}
+
+const C = {
+  bg:'#4a0d10', bgIn:'#5f1417', bgOut:'#250406',
+  paper:'#f3ece0', paperDark:'#e7dccb',
+  red:'#a31e23', liner:'#8b181c',
+  green:'#1f4a33', greenD:'#163827', greenL:'#2d6347',
+  gold:'#c9a35a', goldL:'#f0d899', goldD:'#87672a',
+  ink:[86,16,20], wet:[190,52,44], cream:'#f1e3c6'
+};
+const GA = '"Cormorant Garamond"';
+
+// ───────────────────────── textures ─────────────────────────
+function noiseCanvas(size,amt,seed){const c=mk(size,size),x=c.getContext('2d'),d=x.createImageData(size,size),r=mulberry32(seed);
+  for(let i=0;i<d.data.length;i+=4){const v=r()*255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=r()*amt}x.putImageData(d,0,0);return c}
+const grain=noiseCanvas(256,26,7);
+const fiber=(()=>{const c=mk(512,512),x=c.getContext('2d'),r=mulberry32(99);x.drawImage(noiseCanvas(512,22,3),0,0);
+  for(let i=0;i<260;i++){x.strokeStyle=`rgba(${r()<.5?120:255},${r()<.5?95:250},${r()<.5?70:240},${.05+r()*.06})`;x.lineWidth=.6+r()*.6;x.beginPath();
+    const px=r()*512,py=r()*512,a=r()*6.283,l=6+r()*18;x.moveTo(px,py);x.quadraticCurveTo(px+Math.cos(a+.6)*l*.5,py+Math.sin(a+.6)*l*.5,px+Math.cos(a)*l,py+Math.sin(a)*l);x.stroke()}return c})();
+const bgCanvas=(()=>{const c=mk(W,H),x=c.getContext('2d');const g=x.createRadialGradient(W/2,H*.42,40,W/2,H*.5,H*.78);
+  g.addColorStop(0,C.bgIn);g.addColorStop(.55,C.bg);g.addColorStop(1,C.bgOut);x.fillStyle=g;x.fillRect(0,0,W,H);
+  x.globalAlpha=.55;x.globalCompositeOperation='overlay';x.fillStyle=x.createPattern(grain,'repeat');x.fillRect(0,0,W,H);return c})();
+const snowSprite=(()=>{const c=mk(64,64),x=c.getContext('2d');const g=x.createRadialGradient(32,32,0,32,32,32);
+  g.addColorStop(0,'rgba(255,250,242,1)');g.addColorStop(.35,'rgba(255,248,238,.85)');g.addColorStop(.7,'rgba(255,245,235,.22)');g.addColorStop(1,'rgba(255,245,235,0)');
+  x.fillStyle=g;x.fillRect(0,0,64,64);return c})();
+
+// ───────────────────────── snow ─────────────────────────
+const flakes=[];
+for(let i=0;i<170;i++){const d=R();flakes.push({x:R()*W,y:R()*H,d,r:lerp(1.1,5.2,d*d),v:lerp(22,78,d),amp:lerp(5,24,R()),ph:R()*6.283,f:lerp(.25,.8,R()),a:lerp(.30,.95,d),tw:R()*6.283})}
+const SNOW_O={x:W/2,y:330};
+function drawSnow(t){
+  const wp=prog(t,0,1.7);
+  if(wp>0&&wp<1){const rr=eo(wp)*980;const g=ctx.createRadialGradient(SNOW_O.x,SNOW_O.y,Math.max(0,rr-260),SNOW_O.x,SNOW_O.y,rr+40);
+    g.addColorStop(0,'rgba(255,236,214,0)');g.addColorStop(.75,`rgba(255,236,214,${.06*(1-wp)})`);g.addColorStop(1,'rgba(255,236,214,0)');
+    ctx.save();ctx.globalCompositeOperation='screen';ctx.fillStyle=g;ctx.fillRect(0,0,W,H);ctx.restore()}
+  ctx.save();ctx.globalCompositeOperation='screen';
+  for(const f of flakes){
+    const y=((f.y+f.v*t)%(H+80))-40, x=f.x+Math.sin(t*f.f+f.ph)*f.amp;
+    const dist=Math.hypot(x-SNOW_O.x,y-SNOW_O.y), rev=0.05+Math.pow(dist/900,.85)*1.0, q=eo(prog(t,rev,rev+.75));
+    if(q<=0)continue;
+    const size=f.r*(1+(1-q)*4.2), a=f.a*q*(.35+.65*q)*(.85+.15*Math.sin(t*2+f.tw));
+    ctx.globalAlpha=a; const s=size*2.6; ctx.drawImage(snowSprite,x-s/2,y-s/2,s,s);
+  }
+  ctx.restore();
+}
+
+// ───────────────────────── text helpers ─────────────────────────
+const off=mk(1000,320), offx=off.getContext('2d');
+function measureRuns(c,runs){let w=0;for(const r of runs){c.font=r.f;c.letterSpacing=r.ls||'0px';r.w=c.measureText(r.t).width;w+=r.w}return w}
+// hand-written style wipe (left → right) for one or more font runs
+function wipeRuns(c,runs,color,x,y,p,opt={}){
+  if(p<=0)return;
+  const pad=opt.pad??60, feather=opt.feather??100, base=opt.base??200;
+  offx.save(); offx.setTransform(1,0,0,1,0,0); offx.clearRect(0,0,off.width,off.height);
+  const w=measureRuns(offx,runs); let cx=pad; offx.fillStyle=color; offx.textBaseline='alphabetic';
+  for(const r of runs){offx.font=r.f;offx.letterSpacing=r.ls||'0px';offx.fillText(r.t,cx,base);cx+=r.w}
+  if(p<1){const e=lerp(-feather,w+pad*2,p);offx.globalCompositeOperation='destination-in';
+    const g=offx.createLinearGradient(e,0,e+feather,0);g.addColorStop(0,'#000');g.addColorStop(1,'rgba(0,0,0,0)');offx.fillStyle=g;offx.fillRect(0,0,off.width,off.height)}
+  offx.restore();
+  const dx=x-w/2-pad;
+  c.save();
+  if(p<1){c.globalAlpha=.35*(1-p);c.filter='blur(3px)';c.drawImage(off,dx,y-base);c.filter='none'}
+  c.globalAlpha=opt.alpha??1; c.drawImage(off,dx,y-base); c.restore();
+}
+function fadeText(c,text,font,color,x,y,a,opt={}){
+  if(a<=0)return; c.save(); c.globalAlpha=a; c.font=font; c.fillStyle=color; c.letterSpacing=opt.ls??'0px';
+  c.textAlign=opt.align??'center'; c.textBaseline='alphabetic'; c.fillText(text,x,y+(opt.dy??0)); c.restore();
+}
+function diamonds(c,x,y,a,s=3.4,gap=10,color=C.red){
+  if(a<=0)return; c.save(); c.globalAlpha=a; c.fillStyle=color;
+  for(let i=-1;i<=1;i++){c.save();c.translate(x+i*gap,y);c.rotate(Math.PI/4);c.fillRect(-s/2,-s/2,s,s);c.restore()} c.restore();
+}
+const titleRuns=(px)=>[{t:'Merry ',f:`italic 500 ${px}px ${GA}`},{t:'Christmas',f:`500 ${px}px ${GA}`}];
+
+// ───────────────────────── envelope ─────────────────────────
+const EW=560,EH=372,EL=-EW/2,ER=EW/2,ET=-EH/2,EB=EH/2,NOTCH=26,FH=252;
+const ENV_CX=W/2, ENV_CY=800;
+const paperPat=ctx.createPattern(fiber,'repeat');
+function linerFill(c,x0,y0,w,h){
+  c.save(); c.beginPath(); c.rect(x0,y0,w,h); c.clip();
+  c.fillStyle=C.liner; c.fillRect(x0,y0,w,h);
+  c.strokeStyle='rgba(222,183,104,.30)'; c.lineWidth=1.2;
+  for(let i=-h;i<w+h;i+=13){c.beginPath();c.moveTo(x0+i,y0);c.lineTo(x0+i+h,y0+h);c.stroke()}
+  c.globalAlpha=.35; c.globalCompositeOperation='overlay'; c.fillStyle=c.createPattern(grain,'repeat'); c.fillRect(x0,y0,w,h);
+  c.restore();
+}
+function flapShape(c){const k=.86,tx=EL*(1-k),ty=FH*k;c.beginPath();c.moveTo(EL,0);c.lineTo(tx,ty);c.quadraticCurveTo(0,FH,-tx,ty);c.lineTo(ER,0);c.closePath()}
+function pocketShape(c){c.beginPath();c.moveTo(EL,ET);c.lineTo(-18,NOTCH-10);c.quadraticCurveTo(0,NOTCH+2,18,NOTCH-10);c.lineTo(ER,ET);c.lineTo(ER,EB);c.lineTo(EL,EB);c.closePath()}
+const T_SHINE0=1.45, T_SHINE1=1.95;
+function waxSeal(c,x,y,r,t){
+  const rr=mulberry32(5); c.save(); c.translate(x,y); c.beginPath();
+  for(let i=0;i<=28;i++){const a=i/28*Math.PI*2,k=r*(1+(rr()-.5)*.09+Math.sin(a*5)*.025);const px=Math.cos(a)*k,py=Math.sin(a)*k;i?c.lineTo(px,py):c.moveTo(px,py)}
+  c.closePath(); c.shadowColor='rgba(60,25,5,.45)'; c.shadowBlur=8; c.shadowOffsetY=3;
+  const g=c.createRadialGradient(-r*.35,-r*.4,r*.1,0,0,r*1.1); g.addColorStop(0,C.goldL); g.addColorStop(.45,C.gold); g.addColorStop(1,C.goldD);
+  c.fillStyle=g; c.fill(); c.shadowColor='transparent'; c.save(); c.clip();
+  c.lineWidth=2.2; c.strokeStyle='rgba(110,78,25,.55)'; c.beginPath(); c.arc(0,0,r*.68,0,7); c.stroke();
+  c.lineWidth=1.2; c.strokeStyle='rgba(255,240,195,.55)'; c.beginPath(); c.arc(.8,1.2,r*.68,0,7); c.stroke();
+  for(let i=0;i<22;i++){const a=i/22*Math.PI*2;c.fillStyle='rgba(120,86,30,.45)';c.beginPath();c.ellipse(Math.cos(a)*r*.82,Math.sin(a)*r*.82,2.2,1.1,a+1.57,0,7);c.fill()}
+  const tree=(ox,oy,col)=>{c.fillStyle=col;c.beginPath();c.moveTo(ox,oy-r*.42);c.lineTo(ox+r*.22,oy-r*.08);c.lineTo(ox+r*.11,oy-r*.08);c.lineTo(ox+r*.3,oy+r*.24);
+    c.lineTo(ox-r*.3,oy+r*.24);c.lineTo(ox-r*.11,oy-r*.08);c.lineTo(ox-r*.22,oy-r*.08);c.closePath();c.fill();c.fillRect(ox-r*.05,oy+r*.24,r*.1,r*.12)};
+  tree(1,1.4,'rgba(255,238,190,.6)'); tree(0,0,'rgba(115,82,28,.75)');
+  const sp=prog(t,T_SHINE0,T_SHINE1);
+  if(sp>0&&sp<1){const sx=lerp(-r*2,r*2,eio2(sp));const sg=c.createLinearGradient(sx-r*.5,-r,sx+r*.5,r);
+    sg.addColorStop(0,'rgba(255,255,240,0)');sg.addColorStop(.5,'rgba(255,252,230,.75)');sg.addColorStop(1,'rgba(255,255,240,0)');
+    c.globalCompositeOperation='screen';c.fillStyle=sg;c.fillRect(-r*1.2,-r*1.2,r*2.4,r*2.4)}
+  c.restore(); c.restore();
+}
+let STAMP=null;
+function buildStamp(){
+  const sc=mk(330,90), c=sc.getContext('2d'); c.translate(92,45);
+  c.strokeStyle=C.red; c.fillStyle=C.red; c.lineWidth=2;
+  c.strokeRect(-78,-30,156,60); c.lineWidth=.8; c.strokeRect(-73,-25,146,50);
+  c.textAlign='center'; c.font=`italic 500 25px ${GA}`; c.fillText('Merry',-28,8); c.font=`500 25px ${GA}`; c.fillText('Christmas',30,8);
+  const star=(sx,sy,s)=>{c.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,rr=i%2?s*.45:s;c.lineTo(sx+Math.cos(a)*rr,sy+Math.sin(a)*rr)}c.fill()};
+  star(56,-16,4.5); star(65,-8,3); star(-62,15,3.2);
+  c.lineWidth=1.6; c.beginPath(); c.arc(126,0,30,0,7); c.stroke(); c.lineWidth=.8; c.beginPath(); c.arc(126,0,25,0,7); c.stroke();
+  c.font=`600 9px ${GA}`; c.letterSpacing='1.5px'; c.fillText('DEC · 25',126,-8); c.fillText('2026',126,14);
+  c.lineWidth=1.4; for(let k=0;k<3;k++){c.beginPath();for(let i=0;i<=60;i++){const px=160+i,py=-10+k*10+Math.sin(i/6)*3.2;i?c.lineTo(px,py):c.moveTo(px,py)}c.stroke()}
+  c.globalCompositeOperation='destination-out'; const rr=mulberry32(11);
+  for(let i=0;i<160;i++){c.globalAlpha=.5+rr()*.5;c.beginPath();c.arc(-85+rr()*310,-34+rr()*68,rr()*1.8,0,7);c.fill()}
+  STAMP=sc;
+}
+function rubberStamp(c,x,y,rot){c.save();c.translate(x,y);c.rotate(rot);c.globalAlpha=.75;c.scale(.84,.84);c.drawImage(STAMP,-92,-45);c.restore()}
+function drawEnvelope(t,cx,cy,rot,sc,theta,inner){
+  const cos=Math.cos(theta);
+  ctx.save(); ctx.translate(cx,cy); ctx.rotate(rot); ctx.scale(sc,sc);
+  ctx.save(); ctx.shadowColor='rgba(15,0,0,.55)'; ctx.shadowBlur=46; ctx.shadowOffsetY=26; ctx.fillStyle=C.paperDark; ctx.fillRect(EL,ET,EW,EH); ctx.restore();
+  linerFill(ctx,EL+8,ET+6,EW-16,EH-12); ctx.fillStyle='rgba(30,0,0,.25)'; ctx.fillRect(EL+8,ET+6,EW-16,EH-12);
+  if(cos<0){
+    ctx.save(); ctx.translate(0,ET); ctx.scale(1,cos); flapShape(ctx); ctx.fillStyle=C.paper; ctx.fill();
+    ctx.save(); flapShape(ctx); ctx.clip(); ctx.save(); ctx.beginPath();
+    const k=.86,ins=12; ctx.moveTo(EL+ins*2.2,ins*.6); ctx.lineTo(EL*(1-k)*.8,FH*k-ins); ctx.quadraticCurveTo(0,FH-ins*1.6,-EL*(1-k)*.8,FH*k-ins); ctx.lineTo(ER-ins*2.2,ins*.6); ctx.closePath(); ctx.clip();
+    linerFill(ctx,EL,0,EW,FH); ctx.restore();
+    ctx.fillStyle=`rgba(20,0,0,${.35*(1+cos)})`; ctx.fillRect(EL,0,EW,FH); ctx.restore(); ctx.restore();
+  }
+  if(inner){ctx.save(); ctx.beginPath(); ctx.rect(EL-400,ET-3000,EW+800,3000+EH-4); ctx.clip();
+    ctx.save(); ctx.setTransform(1,0,0,1,0,0); inner(); ctx.restore(); ctx.restore()}
+  ctx.save(); ctx.shadowColor='rgba(40,10,0,.28)'; ctx.shadowBlur=10; ctx.shadowOffsetY=-2; pocketShape(ctx);
+  const pg=ctx.createLinearGradient(0,ET,0,EB); pg.addColorStop(0,'#f4eee3'); pg.addColorStop(1,'#e6dccb'); ctx.fillStyle=pg; ctx.fill(); ctx.shadowColor='transparent';
+  pocketShape(ctx); ctx.clip(); ctx.globalAlpha=.9; ctx.fillStyle=paperPat; ctx.fillRect(EL,ET,EW,EH); ctx.globalAlpha=1;
+  ctx.beginPath(); ctx.moveTo(EL,EB); ctx.quadraticCurveTo(-60,64,0,52); ctx.quadraticCurveTo(60,64,ER,EB); ctx.closePath();
+  ctx.shadowColor='rgba(60,30,10,.22)'; ctx.shadowBlur=9; ctx.shadowOffsetY=-3;
+  const bg=ctx.createLinearGradient(0,50,0,EB); bg.addColorStop(0,'#f6f1e7'); bg.addColorStop(1,'#ebe2d2'); ctx.fillStyle=bg; ctx.fill(); ctx.shadowColor='transparent';
+  ctx.globalAlpha=.8; ctx.fillStyle=paperPat; ctx.fill(); ctx.globalAlpha=1;
+  ctx.strokeStyle='rgba(120,90,60,.12)'; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(EL,ET); ctx.lineTo(-30,40); ctx.moveTo(ER,ET); ctx.lineTo(30,40); ctx.stroke();
+  rubberStamp(ctx,-150,128,-.07);
+  ctx.restore();
+  if(cos>0){
+    ctx.save(); ctx.translate(0,ET); ctx.scale(1,cos);
+    ctx.save(); ctx.shadowColor=`rgba(50,20,5,${.30*cos})`; ctx.shadowBlur=12; ctx.shadowOffsetY=5/cos;
+    flapShape(ctx); const fg=ctx.createLinearGradient(0,0,0,FH); fg.addColorStop(0,'#efe7d9'); fg.addColorStop(1,'#f7f2e9'); ctx.fillStyle=fg; ctx.fill(); ctx.restore();
+    ctx.save(); flapShape(ctx); ctx.clip(); ctx.globalAlpha=.85; ctx.fillStyle=paperPat; ctx.fillRect(EL,0,EW,FH);
+    ctx.globalAlpha=1; ctx.fillStyle=`rgba(80,40,20,${.22*(1-cos)})`; ctx.fillRect(EL,0,EW,FH); ctx.restore();
+    flapShape(ctx); ctx.strokeStyle='rgba(255,255,255,.5)'; ctx.lineWidth=1; ctx.stroke();
+    waxSeal(ctx,0,FH-40,37,t);
+    ctx.restore();
+  }
+  ctx.restore();
+}
+
+// ───────────────────────── TREE LETTER (doors) ─────────────────────────
+const LW=640, LH=1120, LCX=320;
+const WH='#f8f3ec', RED='#b3202a', REDD='#8f1720';
+const TIERS=[
+  {t:78,  th:0,   b:300,  bh:150, k:.60},
+  {t:210, th:60,  b:528,  bh:232, k:.58},
+  {t:432, th:118, b:790,  bh:290, k:.56},
+  {t:690, th:168, b:1012, bh:314, k:.55},
+];
+const HMAX=314;            // widest half-width → door hinges sit at LCX ± HMAX
+function tierGeo(T,ins){
+  const t=T.t+ins*1.7, b=T.b-ins, th=Math.max(0,T.th-ins), bh=T.bh-ins*1.15;
+  return {t,b,th,bh,rcx:LCX+th+(bh-th)*.42, rcy:t+(b-t)*T.k, dep:16-ins*.3};
+}
+function tierPath(c,T,ins=0){
+  const g=tierGeo(T,ins);
+  c.moveTo(LCX-g.th,g.t); if(g.th>0) c.lineTo(LCX+g.th,g.t);
+  c.quadraticCurveTo(g.rcx,g.rcy,LCX+g.bh,g.b);
+  c.bezierCurveTo(LCX+g.bh*.55,g.b+g.dep*.2,LCX+g.bh*.3,g.b+g.dep,LCX,g.b+g.dep);
+  c.bezierCurveTo(LCX-g.bh*.3,g.b+g.dep,LCX-g.bh*.55,g.b+g.dep*.2,LCX-g.bh,g.b);
+  c.quadraticCurveTo(2*LCX-g.rcx,g.rcy,LCX-g.th,g.t); c.closePath();
+}
+function unionPath(c,list,ins){c.beginPath();for(const T of list)tierPath(c,T,ins)}
+const HWT=new Float32Array(LH).fill(0);
+(function(){
+  for(const T of TIERS.slice(1)){
+    const g=tierGeo(T,16);
+    for(let i=0;i<=600;i++){const s=i/600, y=(1-s)*(1-s)*g.t+2*(1-s)*s*g.rcy+s*s*g.b, x=(1-s)*(1-s)*g.th+2*(1-s)*s*(g.rcx-LCX)+s*s*g.bh;
+      const yi=Math.round(y); if(yi>=0&&yi<LH) HWT[yi]=Math.max(HWT[yi],x)}
+  }
+  for(let y=1;y<1000;y++) if(HWT[y]===0&&HWT[y-1]>0) HWT[y]=HWT[y-1];
+})();
+const hwAt=(y)=>HWT[Math.round(clamp(y,0,LH-1))];
+const front=mk(LW,LH), fx=front.getContext('2d');
+let innerBase, cover, coverLine, topper;
+function star5(c,x,y,r,k=.45,rot=0){c.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2+rot,rr=i%2?r*k:r;c.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr)}c.closePath()}
+function paperFill(x,list,ins,col){
+  unionPath(x,list,ins); x.fillStyle=col; x.fill();
+  x.save(); unionPath(x,list,ins); x.clip(); x.globalAlpha=.8; x.fillStyle=x.createPattern(fiber,'repeat'); x.fillRect(0,0,LW,LH); x.restore();
+}
+function hairline(x,list,ins,w,col){ // outline that follows the silhouette
+  const tmp=mk(LW,LH), t=tmp.getContext('2d');
+  unionPath(t,list,ins); t.fillStyle=col; t.fill();
+  t.globalCompositeOperation='destination-out'; unionPath(t,list,ins+w); t.fill();
+  x.drawImage(tmp,0,0);
+}
+function buildPaper(){
+  // ---- star topper + trunk/pot (stay put while the doors open) ----
+  topper=mk(LW,LH); const tp=topper.getContext('2d');
+  tp.fillStyle=REDD; tp.fillRect(LCX-16,1018,32,30);
+  tp.beginPath(); tp.moveTo(LCX-70,1046); tp.lineTo(LCX+70,1046); tp.lineTo(LCX+56,1104); tp.lineTo(LCX-56,1104); tp.closePath(); tp.fillStyle=RED; tp.fill();
+  tp.fillStyle=WH; tp.fillRect(LCX-70,1058,140,1.6); tp.fillRect(LCX-66,1064,132,.8);
+  const gl=tp.createRadialGradient(LCX,62,0,LCX,62,64); gl.addColorStop(0,'rgba(255,235,220,.35)'); gl.addColorStop(1,'rgba(255,235,220,0)'); tp.fillStyle=gl; tp.fillRect(LCX-70,0,140,140);
+  star5(tp,LCX,62,34,.42); tp.fillStyle=RED; tp.fill();
+  star5(tp,LCX,62,34,.42); tp.save(); tp.clip(); tp.fillStyle='rgba(255,255,255,.18)'; tp.beginPath(); tp.moveTo(LCX,20); tp.lineTo(LCX+44,62); tp.lineTo(LCX,62); tp.fill(); tp.restore();
+  star5(tp,LCX,62,24,.42); tp.strokeStyle='rgba(255,240,235,.75)'; tp.lineWidth=1; tp.stroke();
+  // ---- inside page ----
+  innerBase=mk(LW,LH); const x=innerBase.getContext('2d');
+  paperFill(x,TIERS,0,WH);
+  const vg=x.createRadialGradient(LCX,700,120,LCX,700,600); vg.addColorStop(0,'rgba(255,255,255,0)'); vg.addColorStop(1,'rgba(140,100,80,.14)');
+  x.save(); unionPath(x,TIERS,0); x.clip(); x.fillStyle=vg; x.fillRect(0,0,LW,LH); x.restore();
+  hairline(x,TIERS,9,1.6,RED); hairline(x,TIERS,14,.8,RED);
+  // tier tip dots
+  x.fillStyle=RED; for(const T of TIERS){const g=tierGeo(T,0); for(const sd of [-1,1]){x.beginPath();x.arc(LCX+sd*(g.bh-14),g.b-9,2.2,0,7);x.fill()}}
+  // ---- green cover (slips off like a curtain) ----
+  cover=mk(LW,LH); const c=cover.getContext('2d');
+  const GR='#1f4a33', GRD='#16382a', CRM='#f3e6cf';
+  c.fillStyle=GR; c.fillRect(0,0,LW,LH);   // fabric fills the whole sheet; the tree outline is applied as a mask
+  c.save();
+  const sh=c.createLinearGradient(LCX-HMAX,0,LCX+HMAX,0); sh.addColorStop(0,'rgba(0,0,0,.22)'); sh.addColorStop(.5,'rgba(255,255,255,.05)'); sh.addColorStop(1,'rgba(0,0,0,.22)');
+  c.fillStyle=sh; c.fillRect(0,0,LW,LH);
+  c.globalAlpha=.5; c.globalCompositeOperation='overlay'; c.fillStyle=c.createPattern(grain,'repeat'); c.fillRect(0,0,LW,LH); c.globalAlpha=1; c.globalCompositeOperation='source-over';
+  TIERS.forEach((T,i)=>{
+    const g=tierGeo(T,0), rows=i===0?[[.48,.86]]:[[.30,.62],[.62,.95]];
+    rows.forEach(([fa,fb],ri)=>{
+      const sd=(i+ri)%2?1:-1, yA=g.t+(g.b-g.t)*fa, yB=g.t+(g.b-g.t)*fb;
+      const hw=y=>{const s2=(y-g.t)/(g.b-g.t);return g.th+(g.bh-g.th)*Math.pow(s2,.9)};
+      const P0=[LCX-sd*(hw(yA)-6),yA], P2=[LCX+sd*(hw(yB)-6),yB], P1=[LCX,(yA+yB)/2+26];
+      const pt=u=>[(1-u)*(1-u)*P0[0]+2*(1-u)*u*P1[0]+u*u*P2[0],(1-u)*(1-u)*P0[1]+2*(1-u)*u*P1[1]+u*u*P2[1]];
+      c.strokeStyle='rgba(243,230,207,.75)'; c.lineWidth=1; c.beginPath(); c.moveTo(...P0); c.quadraticCurveTo(...P1,...P2); c.stroke();
+      const n=Math.round(Math.hypot(P2[0]-P0[0],P2[1]-P0[1])/30);
+      for(let k=1;k<n;k++){const [px,py]=pt(k/n); const big=k%3===0;
+        c.fillStyle=big?RED:CRM; c.beginPath(); c.arc(px,py,big?4.6:2,0,7); c.fill();
+        if(big){c.fillStyle='rgba(255,255,255,.45)'; c.beginPath(); c.arc(px-1.4,py-1.4,1.3,0,7); c.fill()}}
+    });
+  });
+  const rr=mulberry32(512); c.fillStyle=CRM;
+  for(let k=0;k<60;k++){c.globalAlpha=.35+rr()*.4; c.beginPath(); c.arc(LCX+(rr()*2-1)*300,100+rr()*900,.6+rr()*1.2,0,7); c.fill()}
+  c.globalAlpha=1; c.restore();
+  coverLine=mk(LW,LH); hairline(coverLine.getContext('2d'),TIERS,8,1.2,'rgba(243,230,207,.8)');
+}
+
+// the green cover slides down like a falling curtain, gathering into soft pleats
+const PADX=60, PADY=80;
+const cardTmp=mk(LW+PADX*2,LH+PADY*2), ctmp=cardTmp.getContext('2d');
+const CUR_TOP=60, CUR_BOT=1036, COLW=4;
+const curTmp=mk(LW,LH), cux=curTmp.getContext('2d');
+function curtainEdge(x,p){ // hem y for column x
+  const e=eio(p), A=18*Math.sin(Math.PI*Math.min(1,p*1.1));
+  const w=A*Math.sin(x/LW*Math.PI*2.6+p*5)+A*.5*Math.sin(x*.027+p*8+1.3);
+  return lerp(CUR_TOP-30,CUR_BOT+40,e)+w;
+}
+function drawCurtainCard(c,cx,cy,s,p,lift){
+  const k=ctmp; k.setTransform(1,0,0,1,0,0); k.clearRect(0,0,cardTmp.width,cardTmp.height);
+  k.translate(PADX,PADY);
+  if(p>0) k.drawImage(front,0,0);
+  if(p<1){
+    if(p>0){ // soft shadow on the paper just above the falling hem
+      k.save(); unionPath(k,TIERS,0); k.clip(); k.beginPath();
+      for(let x=0;x<=LW;x+=8){const y=curtainEdge(x,p); x?k.lineTo(x,y):k.moveTo(x,y)}
+      for(let x=LW;x>=0;x-=8) k.lineTo(x,curtainEdge(x,p)-30);
+      k.closePath(); const ym=curtainEdge(LW/2,p), g=k.createLinearGradient(0,ym-30,0,ym);
+      g.addColorStop(0,'rgba(60,20,20,0)'); g.addColorStop(1,'rgba(60,20,20,.2)'); k.fillStyle=g; k.fill(); k.restore();
+    }
+    // cloth layer: fabric slides down and bunches toward the bottom, hugging the tree outline
+    const u=cux; u.setTransform(1,0,0,1,0,0); u.clearRect(0,0,LW,LH); u.globalCompositeOperation='source-over';
+    const bot=CUR_BOT+12;
+    for(let x=0;x<LW;x+=COLW){
+      const top=Math.max(CUR_TOP-30,curtainEdge(x+COLW/2,p)), h=bot-top; if(h<=1) continue;
+      u.drawImage(cover,x,CUR_TOP-30,COLW,bot-(CUR_TOP-30),x,top,COLW+.6,h);
+    }
+    if(p>0){
+      u.globalCompositeOperation='source-atop';
+      const pleat=.30*Math.sin(Math.PI*Math.min(1,p*1.3));
+      for(let x=0;x<LW;x+=COLW){
+        const v=Math.sin(x/LW*Math.PI*2*8+Math.sin(x*.013)*1.4+p*1.8), top=curtainEdge(x+COLW/2,p);
+        u.fillStyle=v<0?`rgba(0,12,6,${-v*pleat})`:`rgba(255,255,235,${v*pleat*.32})`; u.fillRect(x,top,COLW+.6,bot-top);
+        // rolled hem: highlight on the lip, shade just beneath it
+        u.fillStyle='rgba(255,250,230,.28)'; u.fillRect(x,top,COLW+.6,2.2);
+        const g=u.createLinearGradient(0,top+2,0,top+22); g.addColorStop(0,'rgba(0,10,5,.35)'); g.addColorStop(1,'rgba(0,10,5,0)');
+        u.fillStyle=g; u.fillRect(x,top+2,COLW+.6,20);
+      }
+    }
+    u.globalCompositeOperation='source-atop'; u.drawImage(coverLine,0,0);
+    u.globalCompositeOperation='destination-in'; unionPath(u,TIERS,-1.5); u.fillStyle='#000'; u.fill();
+    u.globalCompositeOperation='source-over';
+    k.drawImage(curTmp,0,0);
+  }
+  k.drawImage(topper,0,0);
+  c.save(); c.translate(cx,cy); c.scale(s,s);
+  c.shadowColor=`rgba(10,0,0,${.36+.16*lift})`; c.shadowBlur=18+26*lift; c.shadowOffsetY=8+16*lift;
+  c.drawImage(cardTmp,-LW/2-PADX,-LH/2-PADY); c.restore();
+}
+
+// ───────────────────────── letter text (flows into the tree) ─────────────────────────
+const BODY_TOP=572, BODY_BOT=986;
+let glyphs=[], TEXT_END=0, TITLE_PX=52;
+function layoutText(T0){
+  const hasKo=s=>/[ㄱ-힝]/.test(s);
+  const paras=CARD.body.split(/\n\s*\n/).map(p=>p.replace(/\s*\n\s*/g,' ').trim()).filter(Boolean);
+  const attempt=(fs,yOff)=>{
+    const lh=fs*1.78, f=`400 ${fs}px "Gowun Batang"`; fx.font=f; fx.letterSpacing='0px';
+    const lineW=y=>2*(Math.min(hwAt(y-fs*.95),hwAt(y+fs*.3))-30);
+    const lines=[]; let y=BODY_TOP+fs+yOff, ok=true;
+    lines.push({s:CARD.to,y,f}); y+=lh*1.3;
+    for(const para of paras){
+      const words=para.split(' '); let line='';
+      while(words.length){
+        const mw=lineW(y); if(mw<40){ok=false;break}
+        const w=words[0], test=line?line+' '+w:w;
+        if(fx.measureText(test).width<=mw){line=test;words.shift();continue}
+        if(!line){let part='';for(const ch of w){if(fx.measureText(part+ch).width>mw)break;part+=ch}
+          if(!part){ok=false;break} lines.push({s:part,y,f}); words[0]=w.slice(part.length); y+=lh; continue}
+        lines.push({s:line,y,f}); line=''; y+=lh;
+      }
+      if(!ok)break;
+      if(line){lines.push({s:line,y,f}); y+=lh}
+      y+=lh*.42;
+    }
+    const ff=hasKo(CARD.from)?`400 ${fs}px "Gowun Batang"`:`italic 500 ${fs+4}px ${GA}`;
+    y+=lh*.1; lines.push({s:CARD.from,y,f:ff,from:true});
+    return {lines, ok:ok&&y<=BODY_BOT, last:y};
+  };
+  let plan=null, fs=24;
+  for(;fs>=13;fs--){const r=attempt(fs,0); plan=r.lines; if(r.ok){
+    const slack=BODY_BOT-r.last;
+    if(slack>30){const r2=attempt(fs,slack*.42); if(r2.ok) plan=r2.lines;}
+    break}}
+  glyphs=[]; let t=T0; const gap=.058;
+  plan.forEach((ln,i)=>{
+    fx.font=ln.f; const w=fx.measureText(ln.s).width; let x=LCX-w/2, acc='';
+    if(ln.from) t+=.3;
+    for(const ch of ln.s){glyphs.push({ch,x:x+fx.measureText(acc).width,y:ln.y,font:ln.f,s:t,w:fx.measureText(ch).width,fs:parseFloat(ln.f.match(/(\d+)px/)[1])});
+      acc+=ch; t+= ch===' '?gap*.4:/[.,!?…~]/.test(ch)?gap+.2:gap}
+    t+= i===0?.35:.18;
+  });
+  TEXT_END=t;
+  // title size that fits its row
+  fx.letterSpacing='0px'; TITLE_PX=42; while(TITLE_PX>30&&measureRuns(fx,titleRuns(TITLE_PX))>2*(hwAt(500)-62))TITLE_PX--;
+}
+function inkChar(c,g,t){
+  const p=clamp((t-g.s)/.6); if(p<=0||g.ch===' ')return;
+  const e=eo(p); c.font=g.font;
+  if(p<1){const bp=eo(clamp(p*1.5)),cx=g.x+g.w/2,cy=g.y-g.fs*.36;const rg=c.createRadialGradient(cx,cy,0,cx,cy,g.fs*.9*bp+1);
+    rg.addColorStop(0,`rgba(170,40,36,${.16*(1-p)})`);rg.addColorStop(1,'rgba(170,40,36,0)');c.fillStyle=rg;c.fillRect(cx-g.fs,cy-g.fs,g.fs*2,g.fs*2);c.filter=`blur(${(1-e)*2.6}px)`}
+  c.globalAlpha=e; c.fillStyle=mix(C.wet,C.ink,clamp(p*1.15)); c.fillText(g.ch,g.x,g.y); c.filter='none'; c.globalAlpha=1;
+}
+
+let TL=4.2;               // letter content starts
+const TEXT_DELAY=.9;      // body starts TL + this
+const END_HOLD=.6+2.6+.8; // after the last glyph
+function buildSprites(){ buildStamp(); }
+function drawLetterContent(t){
+  const c=fx; c.setTransform(1,0,0,1,0,0); c.clearRect(0,0,LW,LH); c.drawImage(innerBase,0,0);
+  const u=t-TL;
+  if(u<=0) return;
+  // little red baubles at the tier tips
+  TIERS.forEach((T,i)=>{ for(const sd of [-1,1]){
+    const p=prog(u,.02+i*.06+(sd>0?.03:0),.4+i*.06+(sd>0?.03:0)); if(p<=0)continue;
+    const g=tierGeo(T,0), x=LCX+sd*(g.bh-2), y=g.b-1, k=eob(p,2), sw=Math.sin(t*2+i+sd)*.08*(1-prog(u,2,3.5));
+    c.save(); c.translate(x,y); c.rotate(sw); c.scale(k,k);
+    c.strokeStyle=RED; c.lineWidth=1; c.beginPath(); c.moveTo(0,0); c.lineTo(0,11); c.stroke();
+    const r=i===0?6:7.5; c.fillStyle=RED; c.beginPath(); c.arc(0,11+r,r,0,7); c.fill();
+    c.fillStyle='rgba(255,255,255,.35)'; c.beginPath(); c.arc(-r*.35,11+r*.65,r*.28,0,7); c.fill();
+    c.restore(); }});
+  // headline
+  fadeText(c,'TO  YOU,  WITH  LOVE',`600 10.5px ${GA}`,RED,LCX,392+(1-eo(prog(u,0,.4)))*6,eo(prog(u,0,.4)),{ls:'4px'});
+  diamonds(c,LCX,418,eo(prog(u,.08,.45)),3,9,RED);
+  wipeRuns(c,titleRuns(TITLE_PX),RED,LCX,494,eio2(prog(u,.12,.8)),{feather:90});
+  fadeText(c,'&  A  HAPPY  NEW  YEAR',`600 10.5px ${GA}`,RED,LCX,524+(1-eo(prog(u,.55,.9)))*6,eo(prog(u,.55,.9)),{ls:'4px'});
+  diamonds(c,LCX,546,eo(prog(u,.62,.95)),3,9,RED);
+  for(const g of glyphs) inkChar(c,g,t);
+}
+
+// ───────────────────────── timeline ─────────────────────────
+let DURATION=20;
+function render(t){
+  ctx.setTransform(1,0,0,1,0,0); ctx.globalAlpha=1; ctx.filter='none';
+  ctx.drawImage(bgCanvas,0,0);
+  drawSnow(t);
+  // intro title
+  const titleOut=eo(prog(t,2.55,3.15)), ta=1-titleOut, tdy=-titleOut*30;
+  const ia0=eo(prog(t,.1,.6));
+  fadeText(ctx,'A  LETTER  FOR  YOU',`600 15px ${GA}`,C.cream,W/2,186+tdy+(1-ia0)*10,ia0*ta*.9,{ls:'5px'});
+  wipeRuns(ctx,titleRuns(90),C.cream,W/2,296+tdy,eio2(prog(t,.18,1.05)),{feather:120,alpha:ta});
+  fadeText(ctx,'SEASON’S GREETINGS  ·  2026',`600 13px ${GA}`,C.gold,W/2,346+tdy,eo(prog(t,.8,1.2))*ta,{ls:'4px'});
+  const hint=eo(prog(t,1.25,1.6))*(1-eo(prog(t,2.05,2.4)));
+  fadeText(ctx,'SEALED  WITH  LOVE',`600 13px ${GA}`,C.cream,W/2,1185,hint*.85,{ls:'5px'});
+  // envelope
+  const ia=prog(t,.45,1.5), ie=eo5(ia);
+  let ecx=ENV_CX+(1-ie)*70, ecy=lerp(H+330,ENV_CY,ie), erot=lerp(-.17,0,eob(ia,1.3)), esc=lerp(.94,1,ie);
+  ecy+=Math.sin((t-1.5)*2.4)*2*prog(t,1.5,1.8)*(1-prog(t,3.0,3.2));
+  esc*=1-Math.sin(Math.PI*prog(t,1.7,1.95))*.012;
+  const theta=Math.PI*eio(prog(t,1.9,2.5));
+  const fa=prog(t,3.1,3.8), fe=ei(fa); ecy+=fe*1150; erot+=fe*.12; ecx+=fe*40;
+  // letter
+  const s0=.85, envTop=ENV_CY+ET;
+  const rise=eio(prog(t,2.35,3.2)), fwd=eio(prog(t,3.1,3.95)), curtain=prog(t,3.8,4.95);
+  const cy0=envTop+34+LH*s0/2, cyA=205+LH*s0/2;
+  const lcy=lerp(lerp(cy0,cyA,rise),640,fwd), ls=lerp(s0,1,fwd);
+  const drawL=()=>{drawLetterContent(t); drawCurtainCard(ctx,W/2,lcy,ls,curtain,fwd)};
+  if(fa<1) drawEnvelope(t,ecx,ecy,erot,esc,theta,t>1.9?drawL:null);
+  else drawL();
+  const fo=prog(t,DURATION-.8,DURATION);
+  if(fo>0){ctx.globalAlpha=eio2(fo);ctx.drawImage(bgCanvas,0,0);ctx.globalAlpha=1}
+}
+let firstFrame;
+const FONT_LOADS=()=>{const all=CARD.to+CARD.body+CARD.from;return[
+  document.fonts.load(`italic 500 60px ${GA}`,'Merry'+CARD.from),
+  document.fonts.load(`500 60px ${GA}`,'Christmas'),
+  document.fonts.load(`600 15px ${GA}`,'A LETTER FOR YOU SEASON’S GREETINGS 2026 & HAPPY NEW YEAR DEC TO WITH LOVE SEALED'),
+  document.fonts.load('400 26px "Gowun Batang"',all)]};
+
+
+// ─────────────────────────── BOOT · EDITOR · EXPORT ───────────────────────────
+const IS_RENDER = location.search.includes('render');
+if (IS_RENDER) document.body.classList.add('render');
+window.READY = false;
+let playing = !IS_RENDER, t0 = performance.now(), busy = false;
+const $ = id => document.getElementById(id);
+const status = (m) => { $('status').textContent = m || ''; };
+const progress = (p) => { const el = $('prog'); el.style.display = p == null ? 'none' : 'block'; if (p != null) el.firstElementChild.style.width = (p * 100).toFixed(1) + '%'; };
+
+async function loadFonts() {
+  try { await Promise.all(FONT_LOADS()); await document.fonts.ready; } catch (e) { console.warn('font load', e); }
+}
+function relayout() {
+  layoutText(TL + TEXT_DELAY);
+  DURATION = TEXT_END + END_HOLD;
+  window.DURATION = DURATION;
+}
+async function applyLetter(to, body, from) {
+  CARD.to = to; CARD.body = body; CARD.from = from;
+  await loadFonts();
+  relayout();
+  t0 = performance.now();
+}
+function fillForm() {
+  $('f-to').value = CARD.to; $('f-body').value = CARD.body; $('f-from').value = CARD.from; updateCount();
+}
+function updateCount() {
+  const b = $('f-body').value; const lines = b.split('\n').length;
+  $('count').textContent = `${b.replace(/\n/g, '').length}자 · ${lines}줄`;
+}
+function slug(s) { return (s || 'card').replace(/[^0-9A-Za-z가-힣]+/g, '').slice(0, 12) || 'card'; }
+function download(blob, name) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+}
+function lock(on) { busy = on; ['b-apply', 'b-replay', 'b-mp4', 'b-gif'].forEach(id => $(id).disabled = on); }
+const nextTick = () => new Promise(r => setTimeout(r, 0));
+
+// MP4: frame-exact encoding with WebCodecs (falls back to real-time recording)
+async function exportMP4() {
+  const fps = 25, n = Math.round(DURATION * fps), name = `christmas_${slug(CARD.to)}`;
+  if ('VideoEncoder' in window) {
+    try {
+      const { Muxer, ArrayBufferTarget } = await import('https://cdn.jsdelivr.net/npm/mp4-muxer@5.2.2/build/mp4-muxer.mjs');
+      let config = null;
+      for (const codec of ['avc1.640028', 'avc1.4d0028', 'avc1.42e028', 'avc1.42e01f']) {
+        const c = { codec, width: W, height: H, bitrate: 6_000_000, framerate: fps };
+        try { if ((await VideoEncoder.isConfigSupported(c)).supported) { config = c; break; } } catch (e) {}
+      }
+      if (!config) throw new Error('no avc');
+      const muxer = new Muxer({ target: new ArrayBufferTarget(), video: { codec: 'avc', width: W, height: H, frameRate: fps }, fastStart: 'in-memory' });
+      let err = null;
+      const enc = new VideoEncoder({ output: (ch, meta) => muxer.addVideoChunk(ch, meta), error: e => { err = e; } });
+      enc.configure(config);
+      for (let i = 0; i < n; i++) {
+        if (err) throw err;
+        render(i / fps);
+        const fr = new VideoFrame(cv, { timestamp: Math.round(i * 1e6 / fps), duration: Math.round(1e6 / fps) });
+        enc.encode(fr, { keyFrame: i % 50 === 0 }); fr.close();
+        while (enc.encodeQueueSize > 6) await new Promise(r => setTimeout(r, 2));
+        if (i % 5 === 0) { progress(i / n); status(`MP4 만드는 중… ${Math.round(i / n * 100)}%`); await nextTick(); }
+      }
+      await enc.flush(); muxer.finalize();
+      download(new Blob([muxer.target.buffer], { type: 'video/mp4' }), name + '.mp4');
+      return 'MP4';
+    } catch (e) { console.warn('WebCodecs failed, fallback', e); }
+  }
+  // fallback: real-time recording
+  const mime = ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'].find(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m));
+  if (!mime) throw new Error('이 브라우저는 영상 저장을 지원하지 않아요. PC 크롬에서 열어 주세요.');
+  const stream = cv.captureStream(fps), rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 6_000_000 }), chunks = [];
+  rec.ondataavailable = e => e.data.size && chunks.push(e.data);
+  const done = new Promise(r => rec.onstop = r);
+  rec.start(250);
+  const start = performance.now();
+  await new Promise(res => { const step = () => { const t = (performance.now() - start) / 1000; if (t >= DURATION) return res(); render(t); progress(t / DURATION); status(`녹화 중… ${Math.round(t / DURATION * 100)}% (실시간)`); requestAnimationFrame(step); }; step(); });
+  rec.stop(); await done;
+  const ext = mime.includes('mp4') ? 'mp4' : 'webm';
+  download(new Blob(chunks, { type: mime.split(';')[0] }), `${name}.${ext}`);
+  return ext.toUpperCase();
+}
+
+// GIF: 480px · 20fps, shared palette + unchanged-pixel transparency for small files
+async function exportGIF() {
+  const { GIFEncoder, quantize, applyPalette } = await import('https://cdn.jsdelivr.net/npm/gifenc@1.0.3/dist/gifenc.esm.js');
+  const fps = 20, gw = 480, gh = 854, n = Math.round(DURATION * fps), name = `christmas_${slug(CARD.to)}`;
+  const g = document.createElement('canvas'); g.width = gw; g.height = gh;
+  const gx = g.getContext('2d', { willReadFrequently: true }); gx.imageSmoothingQuality = 'high';
+  const grab = (t) => { render(t); gx.drawImage(cv, 0, 0, gw, gh); return gx.getImageData(0, 0, gw, gh).data; };
+  status('GIF 색상 분석 중…'); progress(0); await nextTick();
+  const samples = [0.5, 1.2, 2.2, 2.9, 3.6, 4.1, TL + 1.5, TL + 4, DURATION - 1.5];
+  const pool = new Uint8Array(samples.length * gw * gh * 4);
+  samples.forEach((t, k) => pool.set(grab(Math.min(t, DURATION - .01)), k * gw * gh * 4));
+  const palette = quantize(pool, 255);
+  while (palette.length < 255) palette.push([0, 0, 0]);
+  palette.push([255, 0, 255]); const TR = 255;
+  const gif = GIFEncoder();
+  let shown = null;
+  for (let i = 0; i < n; i++) {
+    const idx = applyPalette(grab(i / fps), palette);
+    if (!shown) { shown = idx.slice(); gif.writeFrame(idx, gw, gh, { palette, delay: 1000 / fps, repeat: 0, dispose: 1 }); }
+    else {
+      const out = new Uint8Array(idx.length);
+      for (let p = 0; p < idx.length; p++) { if (idx[p] === shown[p]) out[p] = TR; else { out[p] = idx[p]; shown[p] = idx[p]; } }
+      gif.writeFrame(out, gw, gh, { delay: 1000 / fps, transparent: true, transparentIndex: TR, dispose: 1 });
+    }
+    if (i % 3 === 0) { progress(i / n); status(`GIF 만드는 중… ${Math.round(i / n * 100)}%`); await nextTick(); }
+  }
+  gif.finish();
+  const blob = new Blob([gif.bytes()], { type: 'image/gif' });
+  download(blob, name + '.gif');
+  return `GIF (${(blob.size / 1e6).toFixed(1)}MB)`;
+}
+
+async function runExport(fn) {
+  if (busy) return; lock(true); playing = false;
+  try { const what = await fn(); progress(null); status(`${what} 저장 완료! 다운로드 폴더를 확인하세요.`); }
+  catch (e) { console.error(e); progress(null); status('저장 실패: ' + (e.message || e)); }
+  finally { lock(false); playing = true; t0 = performance.now(); }
+}
+
+(async () => {
+  await loadFonts();
+  buildSprites(); buildPaper();
+  relayout();
+  firstFrame = mk(W, H); render(0); firstFrame.getContext('2d').drawImage(cv, 0, 0);
+  window.frame = (t) => { render(t); return cv.toDataURL('image/jpeg', .92); };
+  window.exportMP4 = exportMP4; window.exportGIF = exportGIF; window.applyLetter = applyLetter;
+  if (!IS_RENDER) {
+    fillForm();
+    $('f-body').addEventListener('input', updateCount);
+    $('b-apply').onclick = async () => { status('적용 중…'); await applyLetter($('f-to').value.trim(), $('f-body').value.replace(/\s+$/, ''), $('f-from').value.trim()); status(`적용됐어요 · 영상 길이 ${DURATION.toFixed(1)}초`); };
+    $('b-replay').onclick = () => { t0 = performance.now(); };
+    $('b-mp4').onclick = () => runExport(exportMP4);
+    $('b-gif').onclick = () => runExport(exportGIF);
+    status(`영상 길이 ${DURATION.toFixed(1)}초`);
+    const loop = () => { if (playing) render(((performance.now() - t0) / 1000) % DURATION); requestAnimationFrame(loop); };
+    loop();
+  }
+  window.READY = true;
+})();
+</script>
+</body>
+</html>
