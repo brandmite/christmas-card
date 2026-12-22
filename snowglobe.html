@@ -69,6 +69,7 @@ window.CARD = {
   .savebox{display:none;gap:8px;margin-top:10px;flex-wrap:wrap}
   .savebox a,.savebox button{flex:1;min-width:120px;text-align:center;text-decoration:none;font:600 13px/1 inherit;padding:11px 10px;border-radius:10px;border:0;cursor:pointer}
   .savebox a{background:#2f4a3a;color:#fff}.savebox button{background:#efe4d6;color:#3b2a24}
+  .savebox .primary{background:#c8282e;color:#fff;font-weight:700;font-size:15px;padding:14px 10px}.savebox .secondary{background:#efe4d6;color:#3b2a24}
   .inapp{display:none;background:#fff4d6;border:1px solid #e8cf8a;color:#5a4320;border-radius:10px;padding:10px 12px;font-size:12.5px;line-height:1.55;margin-bottom:12px}
   .inapp a{display:inline-block;margin-top:6px;background:#3b2a24;color:#fff;text-decoration:none;padding:7px 12px;border-radius:8px;font-weight:600}
 </style>
@@ -769,19 +770,24 @@ function download(blob, name) {
   // asynchronously, and revoking the URL too early makes the download fail.
   if (LAST_FILE && LAST_FILE.url) setTimeout(((u) => () => URL.revokeObjectURL(u))(LAST_FILE.url), 600000);
   const url = URL.createObjectURL(blob);
-  LAST_FILE = { blob, name, url };
+  LAST_FILE = { blob, name, url, ios: false };
+  const file = new File([blob], name, { type: blob.type });
+  const shareOK = !!(navigator.canShare && navigator.canShare({ files: [file] }));
+  if (IS_IOS && shareOK) { LAST_FILE.ios = true; showSaveBox(true); return; }
   const a = document.createElement('a'); a.href = url; a.download = name; a.rel = 'noopener';
   document.body.appendChild(a); a.click(); setTimeout(() => a.remove(), 1000);
-  showSaveBox();
+  showSaveBox(false);
 }
-function showSaveBox() {
+const IS_IOS = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+function showSaveBox(iosFirst) {
   const box = $('savebox'); if (!box || !LAST_FILE) return;
   const { blob, name, url } = LAST_FILE;
   const link = $('save-link'); link.href = url; link.download = name;
   const file = new File([blob], name, { type: blob.type });
   const canShare = !!(navigator.canShare && navigator.canShare({ files: [file] }));
   const sh = $('save-share'); sh.style.display = canShare ? '' : 'none';
-  sh.onclick = async () => { try { await navigator.share({ files: [file], title: name }); } catch (e) { if (e && e.name !== 'AbortError') status('공유가 안 되면 왼쪽 "파일 받기"를 눌러 주세요.'); } };
+  sh.onclick = async () => { try { await navigator.share({ files: [file] }); } catch (e) { if (e && e.name !== 'AbortError') status('저장이 안 되면 "파일 받기"를 눌러 주세요.'); } };
+  if (iosFirst) { sh.textContent = '사진첩에 저장'; sh.className = 'primary'; box.insertBefore(sh, link); link.textContent = '파일로 받기'; link.className = 'secondary'; }
   box.style.display = 'flex';
 }
 function inAppNotice() {
@@ -877,7 +883,7 @@ async function exportGIF() {
 
 async function runExport(fn) {
   if (busy) return; lock(true); playing = false; { const sb = $('savebox'); if (sb) sb.style.display = 'none'; }
-  try { const what = await fn(); progress(null); status(`${what} 저장 완료! 다운로드 폴더를 확인하세요.`); }
+  try { const what = await fn(); progress(null); status(LAST_FILE && LAST_FILE.ios ? '완성! 아래 "사진첩에 저장"을 누르고 ' + (LAST_FILE.name.endsWith('.gif') ? '"이미지 저장"' : '"비디오 저장"') + '을 선택하세요.' : `${what} 저장 완료! 다운로드 폴더를 확인하세요.`); }
   catch (e) { console.error(e); progress(null); status('저장 실패: ' + (e.message || e)); }
   finally { lock(false); playing = true; t0 = performance.now(); }
 }
