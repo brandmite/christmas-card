@@ -72,6 +72,12 @@ window.CARD = {
   .savebox a,.savebox button{flex:1;min-width:120px;text-align:center;text-decoration:none;font:600 13px/1 inherit;padding:11px 10px;border-radius:10px;border:0;cursor:pointer}
   .savebox a{background:#2f4a3a;color:#fff}.savebox button{background:#efe4d6;color:#3b2a24}
   .savebox .primary{background:#c8282e;color:#fff;font-weight:700;font-size:15px;padding:14px 10px}.savebox .secondary{background:#efe4d6;color:#3b2a24}
+  .gate{display:none;position:fixed;inset:0;z-index:99;background:rgba(20,14,12,.55);align-items:center;justify-content:center;padding:20px}
+  .gate-card{background:#fffaf2;border-radius:16px;max-width:360px;width:100%;padding:22px 20px 16px;text-align:center;color:#3b2a24;box-shadow:0 12px 40px rgba(0,0,0,.25)}
+  .gate-card b{display:block;font-size:17px;margin-bottom:8px}
+  .gate-card p{font-size:13.5px;line-height:1.6;margin:0 0 16px;color:#5a4a40}
+  .gate-card a,.gate-card button{display:block;width:100%;box-sizing:border-box;border:0;border-radius:10px;padding:13px;font-size:15px;font-weight:700;margin-top:8px;cursor:pointer;text-decoration:none;font-family:inherit}
+  .gate-card .go{background:#b8312f;color:#fff}.gate-card .cp{background:#efe6da;color:#3b2a24}.gate-card .x{background:none;color:#8a7a70;font-weight:500;font-size:13px}
   .inapp{display:none;background:#fff4d6;border:1px solid #e8cf8a;color:#5a4320;border-radius:10px;padding:10px 12px;font-size:12.5px;line-height:1.55;margin-bottom:12px}
   .inapp a{display:inline-block;margin-top:6px;background:#3b2a24;color:#fff;text-decoration:none;padding:7px 12px;border-radius:8px;font-weight:600}
 </style>
@@ -80,6 +86,7 @@ window.CARD = {
 <div class="wrap">
   <div class="stage"><canvas id="c" width="720" height="1280"></canvas></div>
   <div class="panel">
+    <div class="gate" id="gate"><div class="gate-card"><b>앱 안에서는 저장이 안 돼요</b><p>카톡·인스타 안에서는 파일 저장이 막혀요.<br>크롬(기본 브라우저)으로 열면 바로 저장돼요.<br><b style="display:inline;font-size:13.5px">쓰신 편지는 그대로 옮겨져요.</b></p><a class="go" id="gate-open" href="#">크롬으로 열기</a><button class="cp" id="gate-copy">링크 복사하기</button><button class="x" id="gate-close">닫기</button></div></div>
     <div class="inapp" id="inapp">카카오톡·인스타그램 등 앱 안의 브라우저에서는 저장이 막힐 수 있어요.<br>오른쪽 위 메뉴에서 <b>다른 브라우저로 열기</b>(크롬·사파리)를 눌러 주세요.<br><a id="inapp-open" href="#">크롬으로 열기</a></div>
     <h1><i>Merry</i> Christmas</h1>
     <p class="sub">편지를 쓰고, 영상으로 저장해 보내세요.</p>
@@ -606,17 +613,40 @@ function showSaveBox(iosFirst) {
   if (iosFirst) { sh.textContent = '사진첩에 저장'; sh.className = 'primary'; box.insertBefore(sh, link); link.textContent = '파일로 받기'; link.className = 'secondary'; }
   box.style.display = 'flex';
 }
+const UA = navigator.userAgent || '';
+const IN_APP = /KAKAOTALK|Instagram|FBAN|FBAV|FB_IAB|Line\/|NAVER\(inapp|DaumApps|everytimeApp|Snapchat|Barcelona|Twitter|; wv\)/i.test(UA);
+const IS_KAKAO = /KAKAOTALK/i.test(UA), IS_ANDROID = /Android/i.test(UA);
+function b64e(s) { return btoa(unescape(encodeURIComponent(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+function b64d(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; return decodeURIComponent(escape(atob(s))); }
+function letterURL() {
+  const f = id => { const e = $(id); return e ? e.value : ''; };
+  const c = { to: f('f-to') || CARD.to, body: f('f-body') || CARD.body, from: f('f-from') || CARD.from };
+  return location.origin + location.pathname + '?c=' + b64e(JSON.stringify(c));
+}
+function openExternal() {
+  const url = letterURL();
+  if (IS_KAKAO) { location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(url); return; }
+  if (IS_ANDROID) { location.href = 'intent://' + url.replace(/^https?:\/\//, '') + '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(url) + ';end'; return; }
+  copyLink();
+}
+async function copyLink() {
+  const url = letterURL(); let ok = false;
+  try { await navigator.clipboard.writeText(url); ok = true; } catch (e) { try { const t = document.createElement('textarea'); t.value = url; document.body.appendChild(t); t.select(); ok = document.execCommand('copy'); t.remove(); } catch (e2) {} }
+  $('gate-copy').textContent = ok ? '복사됐어요! 크롬 주소창에 붙여넣기' : '복사가 안 되면 오른쪽 위 메뉴 → 다른 브라우저로 열기';
+}
+function showGate() { $('gate').style.display = 'flex'; }
+function readLetterParam() {
+  try { const c = new URLSearchParams(location.search).get('c'); if (!c) return null; const o = JSON.parse(b64d(c)); history.replaceState(null, '', location.pathname); return o; } catch (e) { return null; }
+}
 function inAppNotice() {
-  const ua = navigator.userAgent || '';
-  const inApp = /KAKAOTALK|Instagram|FBAN|FBAV|FB_IAB|Line\/|NAVER\(inapp|DaumApps|everytimeApp|Snapchat|Barcelona|Twitter/i.test(ua);
-  if (!inApp) return;
-  const here = location.href;
-  if (/KAKAOTALK/i.test(ua)) { location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(here); }
+  if (!IN_APP) return;
+  $('gate-open').onclick = e => { e.preventDefault(); openExternal(); };
+  $('gate-copy').onclick = copyLink;
+  $('gate-close').onclick = () => { $('gate').style.display = 'none'; };
+  if (IS_KAKAO) { try { location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(letterURL()); } catch (e) {} }
   const n = $('inapp'); if (!n) return; n.style.display = 'block';
-  const isAndroid = /Android/i.test(ua);
-  const b = $('inapp-open');
-  if (isAndroid) { b.href = 'intent://' + here.replace(/^https?:\/\//, '') + '#Intent;scheme=https;package=com.android.chrome;end'; b.style.display = ''; }
-  else b.style.display = 'none';
+  const b = $('inapp-open'); b.style.display = (IS_KAKAO || IS_ANDROID) ? '' : 'none';
+  b.onclick = e => { e.preventDefault(); openExternal(); };
 }
 function lock(on) { busy = on; ['b-apply', 'b-replay', 'b-mp4', 'b-gif'].forEach(id => $(id).disabled = on); }
 const nextTick = () => new Promise(r => setTimeout(r, 0));
@@ -712,13 +742,14 @@ async function runExport(fn) {
   window.frame = (t) => { render(t); return cv.toDataURL('image/jpeg', .92); };
   window.exportMP4 = exportMP4; window.exportGIF = exportGIF; window.applyLetter = applyLetter;
   if (!IS_RENDER) {
+    { const L = readLetterParam(); if (L) await applyLetter(L.to || '', L.body || '', L.from || ''); }
     inAppNotice();
     fillForm();
     $('f-body').addEventListener('input', updateCount);
     $('b-apply').onclick = async () => { status('적용 중…'); await applyLetter($('f-to').value.trim(), $('f-body').value.replace(/\s+$/, ''), $('f-from').value.trim()); status(`적용됐어요 · 영상 길이 ${DURATION.toFixed(1)}초`); };
     $('b-replay').onclick = () => { t0 = performance.now(); };
-    $('b-mp4').onclick = () => runExport(exportMP4);
-    $('b-gif').onclick = () => runExport(exportGIF);
+    $('b-mp4').onclick = () => IN_APP ? showGate() : runExport(exportMP4);
+    $('b-gif').onclick = () => IN_APP ? showGate() : runExport(exportGIF);
     status(`영상 길이 ${DURATION.toFixed(1)}초`);
     const loop = () => { if (playing) render(((performance.now() - t0) / 1000) % DURATION); requestAnimationFrame(loop); };
     loop();
