@@ -66,12 +66,18 @@ window.CARD = {
   body.render .panel{display:none}
   body.render .wrap{padding:0;display:block;min-height:0}
   body.render #c{height:1280px;width:720px;border-radius:0;box-shadow:none}
+  .savebox{display:none;gap:8px;margin-top:10px;flex-wrap:wrap}
+  .savebox a,.savebox button{flex:1;min-width:120px;text-align:center;text-decoration:none;font:600 13px/1 inherit;padding:11px 10px;border-radius:10px;border:0;cursor:pointer}
+  .savebox a{background:#2f4a3a;color:#fff}.savebox button{background:#efe4d6;color:#3b2a24}
+  .inapp{display:none;background:#fff4d6;border:1px solid #e8cf8a;color:#5a4320;border-radius:10px;padding:10px 12px;font-size:12.5px;line-height:1.55;margin-bottom:12px}
+  .inapp a{display:inline-block;margin-top:6px;background:#3b2a24;color:#fff;text-decoration:none;padding:7px 12px;border-radius:8px;font-weight:600}
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="stage"><canvas id="c" width="720" height="1280"></canvas></div>
   <div class="panel">
+    <div class="inapp" id="inapp">카카오톡·인스타그램 등 앱 안의 브라우저에서는 저장이 막힐 수 있어요.<br>오른쪽 위 메뉴에서 <b>다른 브라우저로 열기</b>(크롬·사파리)를 눌러 주세요.<br><a id="inapp-open" href="#">크롬으로 열기</a></div>
     <h1>Merry Christmas</h1>
     <p class="sub">편지를 쓰고, 영상으로 저장해 보내세요.</p>
     <label for="f-to">받는 사람</label>
@@ -91,6 +97,7 @@ window.CARD = {
     </div>
     <div class="prog" id="prog"><i></i></div>
     <div class="status" id="status"></div>
+    <div class="savebox" id="savebox"><a id="save-link" href="#">파일 받기</a><button type="button" id="save-share">공유 · 사진첩에 저장</button></div>
     <div class="tip">· 본문은 200자 안팎, 6~8줄이 가장 예뻐요.<br>· 저장은 PC 크롬/엣지에서 가장 잘 돼요. 카톡엔 MP4가 가장 선명해요.<br>· 영상 길이는 글자 수에 맞춰 자동으로 정해져요.</div>
     <div class="credit"><b>Made by Brandmite</b> · youtube.com/@brandmite<br>개인적인 용도에 한하여 무료로 이용하실 수 있습니다. 상업적 이용, 판매 및 무단 재배포를 금지합니다.</div>
   </div>
@@ -756,9 +763,38 @@ function updateCount() {
   $('count').textContent = `${b.replace(/\n/g, '').length}자 · ${lines}줄`;
 }
 function slug(s) { return (s || 'card').replace(/[^0-9A-Za-z가-힣]+/g, '').slice(0, 12) || 'card'; }
+let LAST_FILE=null;
 function download(blob, name) {
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
-  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+  // keep the blob URL alive: Android Chrome hands blob downloads to its download manager
+  // asynchronously, and revoking the URL too early makes the download fail.
+  if (LAST_FILE && LAST_FILE.url) setTimeout(((u) => () => URL.revokeObjectURL(u))(LAST_FILE.url), 600000);
+  const url = URL.createObjectURL(blob);
+  LAST_FILE = { blob, name, url };
+  const a = document.createElement('a'); a.href = url; a.download = name; a.rel = 'noopener';
+  document.body.appendChild(a); a.click(); setTimeout(() => a.remove(), 1000);
+  showSaveBox();
+}
+function showSaveBox() {
+  const box = $('savebox'); if (!box || !LAST_FILE) return;
+  const { blob, name, url } = LAST_FILE;
+  const link = $('save-link'); link.href = url; link.download = name;
+  const file = new File([blob], name, { type: blob.type });
+  const canShare = !!(navigator.canShare && navigator.canShare({ files: [file] }));
+  const sh = $('save-share'); sh.style.display = canShare ? '' : 'none';
+  sh.onclick = async () => { try { await navigator.share({ files: [file], title: name }); } catch (e) { if (e && e.name !== 'AbortError') status('공유가 안 되면 왼쪽 "파일 받기"를 눌러 주세요.'); } };
+  box.style.display = 'flex';
+}
+function inAppNotice() {
+  const ua = navigator.userAgent || '';
+  const inApp = /KAKAOTALK|Instagram|FBAN|FBAV|FB_IAB|Line\/|NAVER\(inapp|DaumApps|everytimeApp|Snapchat|Barcelona|Twitter/i.test(ua);
+  if (!inApp) return;
+  const here = location.href;
+  if (/KAKAOTALK/i.test(ua)) { location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(here); }
+  const n = $('inapp'); if (!n) return; n.style.display = 'block';
+  const isAndroid = /Android/i.test(ua);
+  const b = $('inapp-open');
+  if (isAndroid) { b.href = 'intent://' + here.replace(/^https?:\/\//, '') + '#Intent;scheme=https;package=com.android.chrome;end'; b.style.display = ''; }
+  else b.style.display = 'none';
 }
 function lock(on) { busy = on; ['b-apply', 'b-replay', 'b-mp4', 'b-gif'].forEach(id => $(id).disabled = on); }
 const nextTick = () => new Promise(r => setTimeout(r, 0));
@@ -840,7 +876,7 @@ async function exportGIF() {
 }
 
 async function runExport(fn) {
-  if (busy) return; lock(true); playing = false;
+  if (busy) return; lock(true); playing = false; { const sb = $('savebox'); if (sb) sb.style.display = 'none'; }
   try { const what = await fn(); progress(null); status(`${what} 저장 완료! 다운로드 폴더를 확인하세요.`); }
   catch (e) { console.error(e); progress(null); status('저장 실패: ' + (e.message || e)); }
   finally { lock(false); playing = true; t0 = performance.now(); }
@@ -854,6 +890,7 @@ async function runExport(fn) {
   window.frame = (t) => { render(t); return cv.toDataURL('image/jpeg', .92); };
   window.exportMP4 = exportMP4; window.exportGIF = exportGIF; window.applyLetter = applyLetter;
   if (!IS_RENDER) {
+    inAppNotice();
     fillForm();
     $('f-body').addEventListener('input', updateCount);
     $('b-apply').onclick = async () => { status('적용 중…'); await applyLetter($('f-to').value.trim(), $('f-body').value.replace(/\s+$/, ''), $('f-from').value.trim()); status(`적용됐어요 · 영상 길이 ${DURATION.toFixed(1)}초`); };
